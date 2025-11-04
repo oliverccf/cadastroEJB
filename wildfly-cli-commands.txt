@@ -1,0 +1,129 @@
+# Comandos CLI WildFly para Configuração JTA
+# Execute: ./wildfly/bin/jboss-cli.sh --connect
+# Depois copie e cole os comandos abaixo
+
+# ==========================================
+# 1. INSTALAR MÓDULO MYSQL
+# ==========================================
+# Primeiro, copie o driver para algum lugar acessível
+# Exemplo: /tmp/mysql-connector-j-9.1.0.jar
+
+module add --name=com.mysql \
+  --resources=/tmp/mysql-connector-j-9.1.0.jar \
+  --dependencies=jakarta.api,jakarta.transaction.api
+
+# ==========================================
+# 2. REGISTRAR DRIVER JDBC
+# ==========================================
+
+# Remover driver se já existir
+/subsystem=datasources/jdbc-driver=mysql:remove(allow-resource-service-restart=true)
+
+# Adicionar driver
+/subsystem=datasources/jdbc-driver=mysql:add( \
+    driver-name=mysql, \
+    driver-module-name=com.mysql, \
+    driver-class-name=com.mysql.cj.jdbc.Driver)
+
+# ==========================================
+# 3. CRIAR DATASOURCE JTA
+# ==========================================
+
+# Remover datasource se já existir
+/subsystem=datasources/data-source=mysqlDS:remove(allow-resource-service-restart=true)
+
+# Criar novo datasource JTA
+/subsystem=datasources/data-source=mysqlDS:add( \
+    jndi-name=java:jboss/datasources/mysqlDS, \
+    driver-name=mysql, \
+    connection-url=jdbc:mysql://localhost:3306/clientedb?useSSL=false&serverTimezone=UTC, \
+    user-name=root, \
+    password=, \
+    jta=true, \
+    enabled=true, \
+    min-pool-size=5, \
+    max-pool-size=20, \
+    pool-prefill=true)
+
+# ==========================================
+# 4. TESTAR CONEXÃO
+# ==========================================
+
+/subsystem=datasources/data-source=mysqlDS:test-connection-in-pool
+
+# ==========================================
+# 5. VERIFICAR CONFIGURAÇÃO
+# ==========================================
+
+# Ver datasource
+/subsystem=datasources/data-source=mysqlDS:read-resource
+
+# Listar todos os datasources
+/subsystem=datasources:read-resource(recursive=true)
+
+# Ver driver
+/subsystem=datasources/jdbc-driver=mysql:read-resource
+
+# ==========================================
+# 6. CONFIGURAR TRANSACTION MANAGER (Opcional)
+# ==========================================
+
+# Ver configuração atual
+/subsystem=transactions:read-resource
+
+# Configurar timeout (300 segundos = 5 minutos)
+/subsystem=transactions:write-attribute(name=default-timeout,value=300)
+
+# Habilitar estatísticas
+/subsystem=transactions:write-attribute(name=statistics-enabled,value=true)
+
+# Recarregar configuração
+reload
+
+# ==========================================
+# 7. OPERAÇÕES ÚTEIS
+# ==========================================
+
+# Desabilitar datasource
+/subsystem=datasources/data-source=mysqlDS:write-attribute(name=enabled,value=false)
+reload
+
+# Habilitar datasource
+/subsystem=datasources/data-source=mysqlDS:write-attribute(name=enabled,value=true)
+reload
+
+# Ver estatísticas (se habilitado)
+/subsystem=datasources/data-source=mysqlDS:statistics=pool:read-resource
+
+# Limpar estatísticas
+/subsystem=datasources/data-source=mysqlDS:statistics=pool:clear-statistics
+
+# Flush pool (fechar conexões)
+/subsystem=datasources/data-source=mysqlDS:flush-all-connection-in-pool
+
+# ==========================================
+# 8. DEPLOY APLICAÇÃO
+# ==========================================
+
+# Deploy
+deploy /caminho/para/ClienteEJB-1.0-SNAPSHOT.war
+
+# Undeploy
+undeploy ClienteEJB-1.0-SNAPSHOT.war
+
+# Ver deployments
+deployment-info
+
+# ==========================================
+# 9. VERIFICAR LOGS
+# ==========================================
+
+# Ver últimos logs
+:read-log-file(name=server.log, lines=50)
+
+# ==========================================
+# 10. SAIR
+# ==========================================
+
+quit
+

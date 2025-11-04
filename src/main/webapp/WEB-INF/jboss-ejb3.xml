@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jboss:ejb-jar xmlns:jboss="http://www.jboss.com/xml/ns/javaee"
+               xmlns="http://java.sun.com/xml/ns/javaee"
+               xmlns:s="urn:security"
+               version="3.1"
+               impl-version="2.0">
+    
+    <!-- 
+        Configuração de EJBs para WildFly 38
+        
+        O pool de EJBs é gerenciado automaticamente pelo WildFly.
+        Para configurar pools customizados, use o standalone.xml ou
+        configure via Admin Console.
+    -->
+    
+</jboss:ejb-jar>
+

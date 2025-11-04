@@ -1,0 +1,35 @@
+# Comandos Diretos - Copiar e Colar
+# WildFly encontrado em: /Users/oliver/development/wildfly-38.0.0.Final
+
+# 1. Criar estrutura de módulo
+mkdir -p /Users/oliver/development/wildfly-38.0.0.Final/modules/com/mysql/main
+
+# 2. Copiar driver
+cp /Users/oliver/develop/mcom-test/ClienteEJB/bin/mysql-connector-j-9.5.0.jar \
+   /Users/oliver/development/wildfly-38.0.0.Final/modules/com/mysql/main/
+
+# 3. Criar module.xml
+cat > /Users/oliver/development/wildfly-38.0.0.Final/modules/com/mysql/main/module.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<module xmlns="urn:jboss:module:1.9" name="com.mysql">
+    <resources>
+        <resource-root path="mysql-connector-j-9.5.0.jar"/>
+    </resources>
+    <dependencies>
+        <module name="java.sql"/>
+        <module name="javax.api"/>
+        <module name="javax.transaction.api"/>
+    </dependencies>
+</module>
+EOF
+
+# 4. Registrar driver via CLI
+/Users/oliver/development/wildfly-38.0.0.Final/bin/jboss-cli.sh --connect <<COMMANDS
+/subsystem=datasources/jdbc-driver=mysql:remove(allow-resource-service-restart=true)
+/subsystem=datasources/jdbc-driver=mysql:add(driver-name=mysql,driver-module-name=com.mysql,driver-class-name=com.mysql.cj.jdbc.Driver)
+reload
+quit
+COMMANDS
+
+# Pronto! Driver instalado.
+

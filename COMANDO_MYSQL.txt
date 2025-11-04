@@ -1,0 +1,16 @@
+# Execute este comando para criar o MySQL:
+
+docker run -d --name mysql-cliente -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=clientedb -e MYSQL_USER=cliente -e MYSQL_PASSWORD=cliente123 -p 3306:3306 mysql:9.5.0
+
+# Ou execute o script:
+./mysql-start.sh
+
+# Aguarde 30-40 segundos e verifique:
+docker ps | grep mysql
+
+# Ver logs:
+docker logs mysql-cliente
+
+# Testar conexão:
+docker exec -it mysql-cliente mysql -u root -proot -e "SHOW DATABASES;"
+
